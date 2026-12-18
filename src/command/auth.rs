@@ -1,4 +1,4 @@
-use crate::{rpc, settings, verbosity, Result};
+use crate::{rest, rpc, settings, verbosity, Result};
 use clap::Args;
 use serde_json::json;
 
@@ -13,21 +13,47 @@ pub struct SignUpArgs {
 }
 
 pub fn sign_up(args: &SignUpArgs) -> Result<()> {
+    let response = rest::post_anon(
+        "/users",
+        json!({
+            "name": args.user,
+            "password": args.password,
+        }),
+    )?;
+    if response.result.is_none() {
+        if verbosity() == 0 {
+            eprintln!("Signup failed, use verbose mode to see more details");
+        } else {
+            response.print()?;
+            eprintln!("Signup failed")
+        }
+        return Ok(());
+    }
+    let username = response
+        .result
+        .as_ref()
+        .and_then(|result| result["name"].as_str())
+        .unwrap_or(&args.user)
+        .to_string();
+
     let mut params = json!({
-        "username": args.user,
         "password": args.password,
     });
     if let Some(label) = &args.label {
         params["label"] = json!(label);
     }
-    let response = rpc::call_anon("signup", params)?;
+    let response = rest::post_anon(
+        &format!("/users/{}/tokens", rest::encode_path_segment(&username)),
+        params,
+    )?;
     if let Some(result) = response.result {
-        let api_key = result["api_key"].as_str().unwrap_or_default().to_string();
+        let api_key = result["token"].as_str().unwrap_or_default().to_string();
         settings::put_str("password", &api_key)?;
-        println!("You are now logged in as {}", args.user);
+        println!("You are now logged in as {}", username);
     } else if verbosity() == 0 {
         eprintln!("Signup failed, use verbose mode to see more details");
     } else {
+        response.print()?;
         eprintln!("Signup failed")
     }
     Ok(())

@@ -111,6 +111,22 @@ pub fn post(path: &str, body: Value) -> Result<RpcResponse> {
     into_response(status.is_success(), status.as_u16(), value)
 }
 
+/// POST a v4 REST endpoint without an Authorization header. Used for
+/// unauthenticated endpoints such as account creation and token creation.
+pub fn post_anon(path: &str, body: Value) -> Result<RpcResponse> {
+    let url = endpoint(path)?;
+    print_request("POST", &url, Some(&body))?;
+    let response = ureq::post(&url)
+        .config()
+        .http_status_as_error(false)
+        .build()
+        .header("Content-Type", "application/json")
+        .send_json(&body)?;
+    let status = response.status();
+    let value: Value = response.into_body().read_json()?;
+    into_response(status.is_success(), status.as_u16(), value)
+}
+
 /// PATCH a v4 REST endpoint. `path` is relative to `/v4` (example: `/areas/1`).
 pub fn patch(path: &str, body: Value) -> Result<RpcResponse> {
     let url = endpoint(path)?;
