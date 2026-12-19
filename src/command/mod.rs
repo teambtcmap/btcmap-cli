@@ -11,4 +11,3 @@ pub mod place;
 pub mod report;
 pub mod setup;
 pub mod user;
-pub mod wallet;

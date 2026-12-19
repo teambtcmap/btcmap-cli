@@ -170,18 +170,6 @@ mod sections {
     }
 
     #[derive(Subcommand)]
-    pub enum Wallet {
-        /// List wallets with their cached on-chain balances. Use --include-deleted to see soft-deleted rows.
-        List(command::wallet::ListArgs),
-        /// Add a new wallet to the wallet table. The xpub is scanned by the background refresher every 5 minutes.
-        Add(command::wallet::AddArgs),
-        /// Update an existing wallet. Only the fields you pass are changed.
-        Update(command::wallet::UpdateArgs),
-        /// Soft-delete a wallet. Use --include-deleted when listing to see it again.
-        Remove(command::wallet::RemoveArgs),
-    }
-
-    #[derive(Subcommand)]
     pub enum Setup {
         /// Set a JSON RPC API URL
         SetServer(command::setup::SetServerArgs),
@@ -274,11 +262,7 @@ fn build_cli() -> Command {
         )))
         .subcommand(sections::ElectrumServer::augment_subcommands(section(
             "electrum-server",
-            "Electrum servers used by get_wallets to query balances",
-        )))
-        .subcommand(sections::Wallet::augment_subcommands(section(
-            "wallet",
-            "Wallets scanned for on-chain balances",
+            "Electrum servers used for wallet balance lookups",
         )))
         .subcommand(sections::Setup::augment_subcommands(section(
             "setup",
@@ -448,12 +432,6 @@ fn dispatch(section: &str, sub_matches: &ArgMatches) -> Result<()> {
             sections::ElectrumServer::Update(args) => command::electrum_server::update(&args),
             sections::ElectrumServer::Remove(args) => command::electrum_server::remove(&args),
             sections::ElectrumServer::Ping(args) => command::electrum_server::ping(&args),
-        },
-        "wallet" => match sections::Wallet::from_arg_matches(sub_matches)? {
-            sections::Wallet::List(args) => command::wallet::list(&args),
-            sections::Wallet::Add(args) => command::wallet::add(&args),
-            sections::Wallet::Update(args) => command::wallet::update(&args),
-            sections::Wallet::Remove(args) => command::wallet::remove(&args),
         },
         "setup" => match sections::Setup::from_arg_matches(sub_matches)? {
             sections::Setup::SetServer(_) | sections::Setup::State(_) => {
