@@ -10,4 +10,3 @@ pub mod matrix;
 pub mod place;
 pub mod report;
 pub mod setup;
-pub mod user;

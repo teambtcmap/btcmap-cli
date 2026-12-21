@@ -178,12 +178,6 @@ mod sections {
     }
 
     #[derive(Subcommand)]
-    pub enum User {
-        /// Fetch the latest user actions. You need to provide OSM username and the number of latest entries you are interested in
-        GetUserActivity(command::user::GetUserActivityArgs),
-    }
-
-    #[derive(Subcommand)]
     pub enum Matrix {
         /// Send a message to a Matrix room
         SendMatrixMessage(command::matrix::SendMatrixMessageArgs),
@@ -267,10 +261,6 @@ fn build_cli() -> Command {
         .subcommand(sections::Setup::augment_subcommands(section(
             "setup",
             "Local CLI setup and configuration",
-        )))
-        .subcommand(sections::User::augment_subcommands(section(
-            "user",
-            "User activity",
         )))
         .subcommand(sections::Matrix::augment_subcommands(section(
             "matrix",
@@ -437,9 +427,6 @@ fn dispatch(section: &str, sub_matches: &ArgMatches) -> Result<()> {
             sections::Setup::SetServer(_) | sections::Setup::State(_) => {
                 unreachable!("pre-auth variants handled above")
             }
-        },
-        "user" => match sections::User::from_arg_matches(sub_matches)? {
-            sections::User::GetUserActivity(args) => command::user::get_user_activity(&args),
         },
         "matrix" => match sections::Matrix::from_arg_matches(sub_matches)? {
             sections::Matrix::SendMatrixMessage(args) => {
